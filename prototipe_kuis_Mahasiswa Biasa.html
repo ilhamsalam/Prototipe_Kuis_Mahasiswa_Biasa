@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipe Aplikasi Kuis Interaktif</title>
+<style>
+.phone{--bg:#fff;--ink:#222;--mute:#666;--pri:#4a4a4a;--on:#fff;--soft:#efefef;--line:#999;--hair:#ddd;--ok:#24683f;--no:#a8372c;color-scheme:light}
+.phone.dark{--bg:#181a1d;--ink:#e8e8e8;--mute:#a9a9a9;--pri:#dcdcdc;--on:#1c1c1c;--soft:#272b2f;--line:#666c73;--hair:#373c42;--ok:#7fd1a0;--no:#f2998e;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#f3f3f3;color:#222;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;line-height:1.4}
+@media(prefers-color-scheme:dark){body{background:#0e0f11;color:#e8e8e8;color-scheme:dark}}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid #2f7fd1;outline-offset:2px}
+.sim button{border:1px solid #777;border-radius:8px;padding:10px 14px;margin:4px}
+.phone{width:360px;max-width:100%;height:800px;max-height:calc(100vh - 90px);min-height:560px;border:2px solid #333;border-radius:32px;overflow:hidden;display:flex;flex-direction:column;position:relative;background:var(--bg);color:var(--ink);font-size:15px}
+.phone.big{font-size:18px}
+.st{height:28px;flex:none;background:var(--soft);display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:12px;color:var(--mute);font-weight:700}
+.st i{width:48px;height:8px;border-radius:4px;background:var(--line)}
+header{min-height:56px;flex:none;padding:4px 16px;border-bottom:1px solid var(--hair);display:flex;align-items:center;gap:8px;font-weight:700}
+header span{flex:1}
+.ic{min-width:44px;min-height:48px;text-align:center;font-size:20px}
+main{flex:1;overflow-y:auto;padding:16px}
+footer{flex:none;border-top:1px solid var(--hair);padding:12px 16px;display:flex;gap:8px}.col{flex-direction:column}
+.btn{display:block;width:100%;min-height:48px;border:1px solid var(--pri);border-radius:8px;text-align:center;font-weight:700}
+.dk{background:var(--pri);color:var(--on)}
+nav{height:64px;flex:none;border-top:1px solid var(--hair);display:flex}
+nav button{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--mute)}nav .on{color:var(--ink)}
+nav i{display:block;width:20px;height:20px;margin:0 auto 4px;border-radius:5px;background:var(--hair)}nav .on i{background:var(--pri)}
+.lb{font-size:12px;color:var(--mute);font-weight:700;margin:16px 0 8px}.sm{font-size:.84em;color:var(--mute)}
+.card{display:block;width:100%;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
+.gr{background:var(--soft)}.bold{border:2px solid var(--pri)}
+.pill{display:inline-block;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;background:var(--hair)}
+.row{display:flex;align-items:center;gap:12px;width:100%}.sb{justify-content:space-between}
+.set{min-height:60px;border-bottom:1px solid var(--hair)}
+.sw{width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;flex:none}
+.sw:after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:var(--bg);top:3px;left:3px}
+.sw.on{background:var(--pri)}.sw.on:after{left:21px}
+.ck,.av{width:22px;height:22px;border-radius:50%;background:var(--pri);color:var(--on);display:grid;place-items:center;flex:none;font-size:13px;font-weight:700}
+.av{width:40px;height:40px;font-size:17px}
+.bar{height:6px;background:var(--hair);border-radius:3px;margin-bottom:14px}.bar i{display:block;height:6px;border-radius:3px;background:var(--pri)}
+.fig{border:1px solid var(--line);background:var(--soft);border-radius:8px;height:100px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.fig b{border:2px solid var(--pri);border-radius:8px;display:grid;place-items:center;background:var(--bg)}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:8px}
+.opt.on{border:3px solid var(--pri);background:var(--soft)}
+.rd{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--pri);flex:none}.on .rd{background:var(--pri);box-shadow:inset 0 0 0 3px var(--bg)}
+.pop{animation:pop .35s}@keyframes pop{50%{transform:scale(1.04)}}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+.n{height:52px;border-radius:8px;border:1px dashed var(--line);color:var(--mute);text-align:center;font-weight:700}
+.n.a{background:var(--pri);color:var(--on);border:0}.n.r{background:var(--soft);color:var(--ink);border:2px solid var(--pri)}
+.dash{border:1px dashed var(--line);border-radius:8px;padding:12px;margin:12px 0}
+.ring{width:160px;height:160px;margin:20px auto;border-radius:50%;display:grid;place-items:center}
+.ring div{width:134px;height:134px;border-radius:50%;background:var(--soft);display:grid;place-content:center;font-size:40px;font-weight:700}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.three b{display:block;font-size:20px}
+.chip{border:1px solid var(--pri);border-radius:24px;min-height:48px;padding:0 16px;font-weight:700}
+.ok{color:var(--ok)}.no{color:var(--no)}
+.veil{position:absolute;inset:28px 0 0;background:#0008;display:grid;place-items:center;padding:24px;z-index:2}
+.dlg{background:var(--bg);border-radius:14px;padding:18px;text-align:center;width:100%;max-height:100%;overflow:auto}.dlg .btn{margin-top:10px}
+.off{background:var(--pri);color:var(--on);text-align:center;padding:8px;font-size:12px;font-weight:700}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;background:var(--pri);color:var(--on);padding:12px;border-radius:8px;z-index:3}
+</style>
+</head>
+<body>
+<div id="app" class="phone" aria-live="polite"></div>
+<div class="sim"><button data-a="off">Simulasi koneksi putus</button><button data-a="dev">Simulasi login perangkat lain</button><button data-a="reset">Ulangi</button></div>
+<style>
+nav svg,.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 2px}
+.btn:disabled{opacity:.3;cursor:default}
+.card p{margin-bottom:6px}.card .btn{margin-top:8px}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--mute);font-size:.9em;line-height:1.6}
+#kw{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg);color:var(--ink);font:inherit}
+.conf{position:absolute;inset:28px 0 0;overflow:hidden;pointer-events:none}
+.conf i{position:absolute;top:-14px;width:8px;height:12px;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(720px) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.conf{display:none}}
+</style>
+<script>
+const Q=[
+['Metode apa yang paling tepat untuk menggali alasan di balik perilaku pengguna?',['Analitik klik','Wawancara semi-terstruktur','Uji A/B','Kuesioner tertutup'],1,'Wawancara semi-terstruktur memberi ruang untuk menggali “mengapa”.','Research Plan (W4)'],
+['Dalam kerangka AEIOU, huruf E berarti …',['Emotions','Events','Environments','Evaluations'],2,'AEIOU: Activities, Environments, Interactions, Objects, Users.','Research Plan (W4)'],
+['Apa yang dimaksud dengan mental model?',['Maket fisik aplikasi','Diagram basis data','Daftar fitur produk','Pemahaman pengguna tentang cara sesuatu bekerja'],3,'Rancangan yang selaras dengan mental model lebih mudah dipahami.','Mental Model (W7)'],
+['Perhatikan gambar. Dari posisi ibu jari, tombol mana yang lebih cepat dicapai?',['Tombol A','Tombol B','Keduanya sama','Tidak bisa diperkirakan'],1,'Hukum Fitts: target yang besar dan dekat lebih cepat dicapai.','Design Requirement (W9)'],
+['Behavioral persona disusun terutama berdasarkan …',['Pola perilaku hasil riset','Selera desainer','Data pesaing','Tren visual'],0,'Persona merangkum pola perilaku yang ditemukan saat riset.','Persona (W7)'],
+['Apa yang dimaksud dengan anti-persona?',['Pengguna paling sering','Pengguna cadangan','Penguji aplikasi','Pengguna yang bukan fokus rancangan'],3,'Anti-persona menegaskan kebutuhan yang tidak diprioritaskan.','Persona (W7)'],
+['Pertanyaan “How Might We” digunakan untuk …',['Menilai warna','Mengubah masalah menjadi peluang desain','Menghitung biaya','Menulis kode'],1,'HMW membingkai masalah sebagai pertanyaan terbuka yang memancing solusi.','User Story Map (W5)'],
+['Urutan yang benar dalam Atomic Design adalah …',['Organisme, atom, molekul','Molekul, atom, organisme','Atom, organisme, molekul','Atom, molekul, organisme'],3,'Komponen kecil digabungkan menjadi komponen yang lebih kompleks.','Atomic Design (W9)'],
+['Tujuan utama wireframe low-fidelity adalah …',['Finalisasi warna','Menguji struktur dan alur','Merilis aplikasi','Membuat ikon'],1,'Low-fi membuat struktur dan alur murah untuk diubah.','Wireframe (W9)'],
+['Aplikasi dengan transient posture umumnya …',['Dipakai seharian','Berjalan tanpa antarmuka','Dipakai singkat untuk tugas yang jelas','Hanya untuk desktop'],2,'Sesi singkat menuntut antarmuka sederhana dan langsung.','Interaction Framework (W9)']];
+const M=[
+{t:'Desain Interaksi – Riset dan Perancangan UX',due:'hari ini, 23.59',q:Q},
+{t:'Basis Data – Normalisasi',due:'Sabtu 28 Nov, 23.59',q:[
+['Tujuan utama normalisasi adalah …',['Memperbesar ukuran data','Mengurangi redundansi data','Menghapus semua relasi','Mempercantik tabel'],1,'Normalisasi mengurangi data berulang dan anomali.'],
+['Syarat 1NF adalah …',['Setiap atribut bernilai atomik','Tidak ada foreign key','Hanya satu tabel','Semua kolom angka'],0,'Satu sel hanya berisi satu nilai.'],
+['2NF menghilangkan ketergantungan …',['Transitif','Multinilai','Parsial','Join'],2,'Atribut non-kunci harus bergantung pada seluruh kunci utama.'],
+['3NF menghilangkan ketergantungan …',['Parsial','Fungsional penuh','Kunci kandidat','Transitif'],3,'Atribut non-kunci tidak boleh bergantung pada atribut non-kunci lain.'],
+['Kunci utama (primary key) harus …',['Boleh kosong','Unik dan tidak kosong','Selalu berupa nama','Berulang'],1,'Kunci utama mengenali tiap baris secara unik.']]},
+{t:'Jaringan Komputer – Model OSI',due:'Selasa 1 Des, 23.59',q:[
+['Model OSI terdiri dari berapa lapisan?',['4','5','7','9'],2,'OSI memiliki tujuh lapisan.'],
+['Router bekerja terutama pada lapisan …',['Network','Physical','Session','Application'],0,'Router meneruskan paket berdasarkan alamat IP.'],
+['TCP berada pada lapisan …',['Data Link','Network','Presentation','Transport'],3,'Transport mengatur pengiriman antarproses.'],
+['Alamat MAC digunakan pada lapisan …',['Transport','Data Link','Application','Session'],1,'Data Link mengantar frame dalam satu jaringan lokal.'],
+['Lapisan paling bawah pada OSI adalah …',['Application','Network','Physical','Transport'],2,'Physical mengirim bit melalui media.']]},
+{t:'Rekayasa Perangkat Lunak – Model SDLC',due:'24 Nov',q:[
+['Model Waterfall dikerjakan secara …',['Acak','Berurutan','Tanpa dokumen','Tanpa pengujian'],1,'Tiap tahap diselesaikan sebelum tahap berikutnya.'],
+['Sprint adalah istilah dalam …',['Scrum','Waterfall','V-Model','Big Bang'],0,'Sprint adalah iterasi pendek dalam Scrum.'],
+['Tahap awal SDLC umumnya …',['Pemeliharaan','Deployment','Analisis kebutuhan','Pengujian'],2,'Kebutuhan dipahami sebelum merancang.'],
+['Prototyping berguna untuk …',['Menghapus kebutuhan','Menunda masukan','Mengganti pengujian','Memperjelas kebutuhan pengguna'],3,'Pengguna dapat memberi masukan sejak awal.'],
+['Perbaikan bug setelah rilis termasuk …',['Perencanaan','Pemeliharaan','Analisis','Desain'],1,'Pemeliharaan berlangsung setelah sistem dipakai.']]},
+{t:'Struktur Data – Stack dan Queue',due:'19 Nov',q:[
+['Stack memakai prinsip …',['FIFO','LIFO','Acak','Prioritas'],1,'Data terakhir masuk, pertama keluar.'],
+['Queue memakai prinsip …',['FIFO','LIFO','Rekursif','Hash'],0,'Data pertama masuk, pertama keluar.'],
+['Operasi menambah data ke stack disebut …',['Pop','Peek','Push','Dequeue'],2,'Push menaruh data di puncak stack.'],
+['Operasi mengeluarkan data dari queue disebut …',['Push','Enqueue','Peek','Dequeue'],3,'Dequeue mengambil data terdepan.'],
+['Fitur undo paling cocok memakai …',['Queue','Stack','Graph','Tree'],1,'Aksi terakhir dibatalkan lebih dulu.']]}];
+const app=document.getElementById('app'),KEY='kuisW9v2';
+const blank=i=>({sel:Array(M[i].q.length).fill(null),ragu:[],q:0,start:false,done:0,date:'',dur:0});
+const finished=(i,date,done)=>({...blank(i),sel:M[i].q.map((q,k)=>k===2?(q[2]+1)%4:q[2]),start:true,date,done});
+const fresh=()=>({s:'home',from:'home',cur:0,focus:true,dark:false,big:false,f:'Salah',acc:-1,kw:'',st:M.map((x,i)=>i===3?finished(3,'24 Nov',2):i===4?finished(4,'19 Nov',1):blank(i))});
+let S=fresh(),off=false,m='',msg='',tm,prev='',party=false;
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const C=()=>S.st[S.cur],qs=()=>M[S.cur].q;
+const benar=i=>M[i].q.filter((q,k)=>S.st[i].sel[k]===q[2]).length,nilai=i=>Math.round(benar(i)/M[i].q.length*100);
+const icon=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const IC={home:'<path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7M4 3v4h4M12 7v5l4 2"/>',set:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>'};
+const btn=(t,a,c='',x='')=>`<button class="btn ${c}" data-a="${a}" ${x}>${t}</button>`;
+const head=(t,a)=>`<header>${a?`<button class="ic" data-a="${a}" aria-label="Kembali">←</button>`:''}<span>${t}</span></header>`;
+const nav=on=>`<nav>${[['home','Beranda'],['hist','Riwayat'],['set','Pengaturan']].map(([k,t])=>`<button class="${on===k?'on':''}" data-a="go:${k}">${icon(IC[k])}${t}</button>`).join('')}</nav>`;
+const rows=()=>[['focus','Mode fokus','Tanpa animasi &amp; suara'],['dark','Mode gelap','Nyaman untuk mata'],['big','Ukuran teks besar','Soal lebih mudah dibaca']].map(([k,t,d])=>`<button class="row sb set" data-a="t:${k}" role="switch" aria-checked="${S[k]}"><span><b>${t}</b><br><span class="sm">${d}</span></span><i class="sw ${S[k]?'on':''}"></i></button>`).join('');
+function card(i,hi){const x=S.st[i],n=M[i].q.length,label=x.done?'Pembahasan':(x.start?'Lanjutkan':'Mulai')+(hi?' Kuis':'');
+return `<div class="card ${hi?'gr bold':''}">${hi?'<p><span class="pill">Tenggat terdekat</span></p>':''}<p><b>${M[i].t}</b></p><p class="sm">${x.done?`Selesai ${x.date} · Nilai ${nilai(i)}`:`${n} soal pilihan ganda<br>Ditutup ${M[i].due}`}</p>${btn(label,'q:'+i,hi?'dk':'')}</div>`}
+const found=()=>[...M.keys()].filter(i=>M[i].t.toLowerCase().includes(S.kw.trim().toLowerCase())).map(i=>card(i)).join('')||'<p class="empty">Kuisnya belum ketemu. Coba kata kunci lain, misalnya nama mata kuliah.</p>';
+const grid=()=>{const x=C();return `<div class="grid">${x.sel.map((v,i)=>{const r=x.ragu.includes(i);return `<button class="n ${r?'r':v===null?'':'a'}" data-a="jump:${i}" aria-label="Soal ${i+1}, ${r?'ragu':v===null?'kosong':'terjawab'}">${i+1}${r?' ?':''}</button>`}).join('')}</div>`};
+const scr={
+home:()=>{const p=[...M.keys()].filter(i=>!S.st[i].done);return `<header><i class="av">N</i><span>Halo, N<br><span class="sm">Kamis, 26 Nov</span></span><button class="ic" data-a="go:search" aria-label="Cari kuis">${icon(IC.search)}</button></header><main>${p.length?`<p class="lb" style="margin-top:0">KUIS AKTIF</p>${card(p[0],true)}${p.length>1?'<p class="lb">KUIS LAINNYA</p>':''}${p.slice(1).map(i=>card(i)).join('')}`:'<p class="empty"><b>Semua tantangan tuntas!</b><br>Meja belajarmu sudah bersih. Tarik napas sebentar, kamu pantas menikmatinya.</p>'}</main>${nav('home')}`},
+hist:()=>{const d=[...M.keys()].filter(i=>S.st[i].done).sort((a,b)=>S.st[b].done-S.st[a].done);return `${head('Riwayat')}<main>${d.map(i=>card(i)).join('')||'<p class="empty"><b>Cerita belajarmu belum dimulai</b><br>Taklukkan satu kuis, lalu nilai dan pembahasannya akan menunggumu di sini.</p>'}</main>${nav('hist')}`},
+set:()=>`${head('Pengaturan')}<main>${rows()}</main>${nav('set')}`,
+search:()=>`<header><button class="ic" data-a="go:home" aria-label="Kembali">←</button><input id="kw" type="search" placeholder="Cari mata kuliah atau materi" aria-label="Cari kuis"></header><main id="res">${found()}</main>`,
+prep:()=>`${head('Persiapan Kuis','bk')}<main><div class="card gr"><p><b>${M[S.cur].t}</b></p><p class="sm">${qs().length} soal · pilihan ganda · 1x percobaan<br>Hasil &amp; pembahasan tampil di akhir</p></div><p class="lb">KENYAMANAN MENGERJAKAN</p>${rows()}<p class="lb">SELAMA KUIS</p>${['Jawaban tersimpan otomatis','Soal bisa ditandai ragu-ragu','Benar/salah tampil setelah kirim'].map(t=>`<p class="row" style="margin:10px 0"><i class="ck">✓</i>${t}</p>`).join('')}</main><footer>${btn('Mulai Kuis','start','dk')}</footer>`,
+quiz:()=>{const x=C(),i=x.q,q=qs()[i],n=qs().length,r=x.ragu.includes(i);return `<header><button class="ic" data-a="exit" aria-label="Keluar dan simpan progres">←</button><span>Soal ${i+1} dari ${n}</span><button class="ic" data-a="sheet" aria-label="Daftar soal">▦</button></header><main><div class="bar"><i style="width:${(i+1)/n*100}%"></i></div><p style="margin-bottom:14px">${q[0]}</p>${!S.cur&&i===3?'<div class="fig" role="img" aria-label="Tombol A kecil dan jauh dari ibu jari, tombol B besar dan dekat"><b style="width:28px;height:28px">A</b><b style="width:96px;height:56px">B</b><span class="sm">● ibu jari</span></div>':''}${q[1].map((o,k)=>`<button class="opt ${x.sel[i]===k?'on':''}" data-a="ans:${k}" aria-pressed="${x.sel[i]===k}"><i class="rd"></i><b>${'ABCD'[k]}.</b><span>${o}</span></button>`).join('')}<div class="row sb"><button class="ic" style="font-size:1em" data-a="ragu" aria-pressed="${r}">${r?'☑':'☐'} Tandai ragu-ragu</button><span class="sm">${x.sel[i]!==null?'✓ Tersimpan':''}</span></div></main><footer>${btn('‹ Sebelumnya','back','',i?'':'disabled')}${btn(i<n-1?'Berikutnya ›':'Periksa ›','next','dk')}</footer>`},
+check:()=>{const x=C(),r=x.ragu.length,k=x.sel.filter((v,i)=>v===null&&!x.ragu.includes(i)).length,rk=x.ragu.filter(i=>x.sel[i]===null).length;return `${head('Periksa Jawaban','go:quiz')}<main><p class="sm">Ketuk nomor untuk kembali ke soal</p>${grid()}<p class="sm">■ Terjawab (${qs().length-r-k}) &nbsp; ▣ Ragu (${r}) &nbsp; ⬚ Kosong (${k})</p><div class="dash gr"><b>${k?'▲ '+k+' soal masih kosong':'✓ Tidak ada soal kosong'}</b><br>${r} soal ditandai ragu-ragu.${rk?`<br><span class="sm">${rk} soal ragu belum dipilih jawabannya dan akan dinilai 0.</span>`:''}</div></main><footer class="col">${btn('Kirim Jawaban','send','dk')}${btn('Kembali ke Soal','go:quiz')}</footer>`},
+result:()=>{const b=benar(S.cur),d=C().dur,v=nilai(S.cur);return `${head('Hasil Kuis')}<main style="text-align:center"><div class="ring ${party?'pop':''}" style="background:conic-gradient(var(--pri) ${v}%,var(--hair) 0)"><div>${v}<span class="sm" style="font-size:13px">dari 100</span></div></div><b>Kuis berhasil dikirim</b><p class="sm">${M[S.cur].t}</p><div class="three">${[[b,'Benar'],[qs().length-b,'Salah'],[Math.floor(d/60)+':'+String(d%60).padStart(2,'0'),'Durasi']].map(([a,t])=>`<div class="card gr"><b>${a}</b><span class="sm">${t}</span></div>`).join('')}</div></main><footer class="col">${btn('Lihat Pembahasan','q:'+S.cur,'dk')}${btn('Kembali ke Beranda','go:home')}</footer>${party?`<div class="conf">${Array.from({length:24},(_,i)=>`<i style="left:${i*4.1}%;background:${['#e5a53a','#3f8fd0','#d9605a','#4aa876'][i%4]};animation-delay:${(i*7%10)/10}s"></i>`).join('')}</div>`:''}`},
+review:()=>{const x=C(),all=[...qs().keys()],f={Semua:all,Salah:all.filter(i=>x.sel[i]!==qs()[i][2]),Ragu:all.filter(i=>x.ragu.includes(i))};return `${head('Review Jawaban','bk')}<main><p class="sm" style="margin-bottom:10px">${M[S.cur].t}</p><div class="row" style="gap:8px;margin-bottom:14px">${Object.keys(f).map(k=>`<button class="chip ${S.f===k?'dk':''}" data-a="f:${k}">${k} ${f[k].length}</button>`).join('')}</div>${f[S.f].map(i=>{const q=qs()[i],w=x.sel[i]!==q[2],o=S.acc===i;return `<div class="card ${o?'bold':''}"><button class="row sb" data-a="acc:${i}" aria-expanded="${o}" style="min-height:32px"><b>Soal ${i+1}</b><span><span class="pill ${w?'no':'ok'}">${w?'× Salah':'✓ Benar'}</span> ${o?'⌃':'⌄'}</span></button>${o?`<p style="margin:8px 0">${q[0]}</p>${w?`<div class="dash no">Jawabanmu: ${x.sel[i]===null?'tidak dijawab':'ABCD'[x.sel[i]]+'. '+q[1][x.sel[i]]}</div>`:''}<div class="card gr ok"><b>✓ Jawaban benar: ${'ABCD'[q[2]]}. ${q[1][q[2]]}</b></div><b>Pembahasan</b><p>${q[3]}</p>`:''}</div>`}).join('')||'<p class="empty">Tidak ada soal pada filter ini.</p>'}</main>`}};
+function overlay(){
+const box=h=>`<div class="veil"><div class="dlg" role="dialog" aria-modal="true">${h}</div></div>`,warn='<p class="av" style="margin:0 auto 10px">!</p>';
+if(m==='sheet')return box(`<b>Daftar Soal</b>${grid()}${btn('Tutup','close')}`);
+if(m==='off')return box(`${warn}<b>Koneksi Terputus</b><p class="sm">Jawabanmu aman tersimpan di perangkat ini &amp; disinkronkan otomatis saat online kembali.</p>${btn('Coba Sambungkan','on','dk')}${btn('Tetap Kerjakan Offline','close')}`);
+if(m==='dev')return box(`${warn}<b>Sesi dibuka di perangkat lain</b><p class="sm">Progresmu tidak hilang.</p>${btn('Lanjutkan di perangkat ini','close','dk')}`);
+return ''}
+function render(){
+const key=S.s+S.cur+C().q,y=key===prev?app.querySelector('main')?.scrollTop:0,fa=document.activeElement?.dataset?.a;prev=key;
+app.className='phone'+(S.dark?' dark':'')+(S.big?' big':'');
+app.innerHTML=`<div class="st">20.00<i></i></div>${off?'<div class="off">● Offline – <button data-a="on"><u>coba sambungkan</u></button></div>':''}${scr[S.s]()}${overlay()}${msg?`<div class="toast" role="status">${msg}</div>`:''}`;
+app.querySelector('main').scrollTop=y;
+const kw=app.querySelector('#kw');if(kw)kw.value=S.kw;
+if(fa)app.querySelector(`[data-a="${fa}"]`)?.focus({preventScroll:true});
+save()}
+function toast(t){msg=t;clearTimeout(tm);tm=setTimeout(()=>{msg='';render()},2500)}
+function play(notes){try{const c=new AudioContext();notes.forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.13;o.frequency.value=f;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.3)});setTimeout(()=>c.close(),1200)}catch(e){}}
+document.querySelector('.sim').insertAdjacentHTML('beforeend','<button data-a="none">Demo: riwayat kosong</button><button data-a="all">Demo: semua kuis selesai</button>');
+document.addEventListener('click',e=>{
+const el=e.target.closest('[data-a]');if(!el)return;
+const [a,v]=el.dataset.a.split(':'),x=C(),i=x.q;let pop=false;
+if(a==='go'){if(v==='search')S.kw='';S.s=v;m=''}
+if(a==='bk')S.s=S.from;
+if(a==='q'){S.cur=+v;const y=C();S.from=S.s==='result'?'hist':S.s;if(y.done){S.s='review';S.f='Salah';S.acc=qs().findIndex((q,k)=>y.sel[k]!==q[2])}else S.s=y.start?'quiz':'prep'}
+if(a==='start'){x.start=true;S.s='quiz'}
+if(a==='exit'){S.s=S.from;m='';toast('Progres tersimpan. Lanjutkan kapan saja.')}
+if(a==='t')S[v]=!S[v];
+if(a==='ans'){x.sel[i]=+v;if(!S.focus){play([520]);pop=true}}
+if(a==='ragu')x.ragu=x.ragu.includes(i)?x.ragu.filter(k=>k!==i):[...x.ragu,i];
+if(a==='back'&&i)x.q--;
+if(a==='next')i<qs().length-1?x.q++:S.s='check';
+if(a==='jump'){x.q=+v;S.s='quiz';m=''}
+if(a==='sheet')m='sheet';
+if(a==='close')m='';
+if(a==='send'){if(off)toast('Sambungkan internet dulu untuk mengirim.');else{x.done=Date.now();x.date='26 Nov';S.s='result';if(!S.focus){party=true;play([523,659,784,1047])}}}
+if(a==='f'){S.f=v;S.acc=-1}
+if(a==='acc')S.acc=S.acc===+v?-1:+v;
+if(a==='off'||a==='dev'){if(S.s==='quiz'){m=a;if(a==='off')off=true}else toast('Buka soal kuis dulu untuk mencoba simulasi.')}
+if(a==='on'){off=false;m='';toast('Kembali online. Jawaban tersinkron.')}
+if(a==='reset'||a==='none'||a==='all'){S=fresh();off=false;m='';if(a==='none'){S.st=M.map((q,k)=>blank(k));S.s='hist'}if(a==='all')S.st=M.map((q,k)=>finished(k,'26 Nov',k+1))}
+render();party=false;
+if(pop)app.querySelector('.opt.on')?.classList.add('pop')});
+document.addEventListener('input',e=>{if(e.target.id==='kw'){S.kw=e.target.value;app.querySelector('#res').innerHTML=found();save()}});
+setInterval(()=>{if(S.s==='quiz'||S.s==='check'){C().dur++;save()}},1000);
+render();
+</script>
+</body>
+</html>
